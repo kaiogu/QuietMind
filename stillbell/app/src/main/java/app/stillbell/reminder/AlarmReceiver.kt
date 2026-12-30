@@ -18,7 +18,7 @@ class AlarmReceiver : BroadcastReceiver() {
         graph.scope.launch {
             try {
                 when (intent.action) {
-                    REMIND -> graph.reminder.ring()
+                    REMIND, REMIND_IN_DEEP_SLEEP -> graph.reminder.ring()
                     TIDY_UP -> Unit
                     else -> graph.reminder.schedule()
                 }
@@ -30,6 +30,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     companion object {
         const val REMIND = "app.stillbell.REMIND"
+        const val REMIND_IN_DEEP_SLEEP = "app.stillbell.REMIND_IN_DEEP_SLEEP"
         const val TIDY_UP = "app.stillbell.TIDY_UP"
 
         fun intent(context: Context, action: String): PendingIntent = PendingIntent.getBroadcast(

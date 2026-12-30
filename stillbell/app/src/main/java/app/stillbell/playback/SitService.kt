@@ -1,6 +1,7 @@
 package app.stillbell.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -12,6 +13,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSession.ConnectionResult
@@ -21,6 +23,7 @@ import app.stillbell.R
 import app.stillbell.core.SessionPlan
 import app.stillbell.data.SitRecorder
 import app.stillbell.graph
+import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Job
@@ -49,9 +52,7 @@ class SitService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_bowl) },
-        )
+        setMediaNotificationProvider(SitNotification(this).apply { setSmallIcon(R.drawable.ic_bowl) })
         player = sitPlayer(this).apply { addListener(PlayerEvents()) }
         focus = BellFocus(checkNotNull(getSystemService<AudioManager>()))
         val openApp = PendingIntent.getActivity(
@@ -64,6 +65,14 @@ class SitService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val result = super.onStartCommand(intent, flags, startId)
+        // No intent: the app died during a sit and the system brought the service back. The sit is gone, and leaving
+        // now takes its notification along.
+        if (intent == null && player.mediaItemCount == 0) stopSelf()
+        return result
+    }
 
     override fun onDestroy() {
         rest()
@@ -185,21 +194,7 @@ class SitService : MediaSessionService() {
     }
 
     private object SessionCallback : MediaSession.Callback {
-        // A sit can be paused from the lock screen or a headset, but not scrubbed or skipped by accident.
-        private val commands = ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
-            .removeAll(
-                Player.COMMAND_SEEK_BACK,
-                Player.COMMAND_SEEK_FORWARD,
-                Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
-                Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
-                Player.COMMAND_SEEK_TO_MEDIA_ITEM,
-                Player.COMMAND_SEEK_TO_NEXT,
-                Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-                Player.COMMAND_SEEK_TO_PREVIOUS,
-                Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-                Player.COMMAND_SET_SPEED_AND_PITCH,
-            )
-            .build()
+        private val commands = ConnectionResult.DEFAULT_PLAYER_COMMANDS.withoutSkipping()
 
         override fun onConnectAsync(
             session: MediaSession,
@@ -223,6 +218,35 @@ class SitService : MediaSessionService() {
         const val CHECKPOINT_MS = 15_000L
         const val STALL_RECHECK_MS = 250L
     }
+}
+
+/** A sit can be paused from the lock screen or a headset, but not scrubbed or skipped by accident. */
+@OptIn(UnstableApi::class)
+private fun Player.Commands.withoutSkipping(): Player.Commands = buildUpon()
+    .removeAll(
+        Player.COMMAND_SEEK_BACK,
+        Player.COMMAND_SEEK_FORWARD,
+        Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
+        Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
+        Player.COMMAND_SEEK_TO_MEDIA_ITEM,
+        Player.COMMAND_SEEK_TO_NEXT,
+        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+        Player.COMMAND_SEEK_TO_PREVIOUS,
+        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+        Player.COMMAND_SET_SPEED_AND_PITCH,
+    )
+    .build()
+
+/** Up to Android 12 the buttons come from here, and by default they ignore the commands of [MediaSession.Callback]. */
+@OptIn(UnstableApi::class)
+private class SitNotification(context: Context) : DefaultMediaNotificationProvider(context) {
+    override fun getMediaButtons(
+        session: MediaSession,
+        playerCommands: Player.Commands,
+        mediaButtonPreferences: ImmutableList<CommandButton>,
+        showPauseButton: Boolean,
+    ): ImmutableList<CommandButton> =
+        super.getMediaButtons(session, playerCommands.withoutSkipping(), mediaButtonPreferences, showPauseButton)
 }
 
 /** Holds audio focus only while a bell rings. Other apps lower their volume for it and then carry on. */

@@ -45,17 +45,21 @@ class Reminder(
     }
 
     /**
-     * Sets the alarm for the next reminder. It may come a little late when the phone is saving power: alarms to the
-     * minute need a permission meant for alarm clocks and calendars.
+     * Sets the alarm for the next reminder. Alarms to the minute need a permission meant for alarm clocks and
+     * calendars, so there are two: one within ten minutes, the least Android allows, which a phone in deep sleep holds
+     * back, and one that gets through to a sleeping phone, but up to an hour late. The first to go off resets both.
      */
     suspend fun schedule() {
         val settings = settings.settings.first()
         val alarm = AlarmReceiver.intent(context, AlarmReceiver.REMIND)
+        val deepSleepAlarm = AlarmReceiver.intent(context, AlarmReceiver.REMIND_IN_DEEP_SLEEP)
         if (settings.reminder) {
-            val at = nextReminder(settings.reminderTime, ZonedDateTime.now(clock()))
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toInstant().toEpochMilli(), alarm)
+            val at = nextReminder(settings.reminderTime, ZonedDateTime.now(clock())).toInstant().toEpochMilli()
+            alarms.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, alarm)
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, deepSleepAlarm)
         } else {
             alarms.cancel(alarm)
+            alarms.cancel(deepSleepAlarm)
             dismiss()
         }
     }
@@ -98,6 +102,8 @@ class Reminder(
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(openApp)
             .setAutoCancel(true)
+            // Both alarms can go off together.
+            .setOnlyAlertOnce(true)
             // Yesterday's reminder is of no use to anyone.
             .setTimeoutAfter(Duration.between(now, midnight).toMillis())
             .build()
@@ -105,6 +111,7 @@ class Reminder(
 
     private companion object {
         const val CHANNEL = "reminder"
+        const val WINDOW_MS = 10 * 60_000L
 
         // The playback notification uses 1001.
         const val NOTIFICATION = 1

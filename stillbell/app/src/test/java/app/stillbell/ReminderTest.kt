@@ -59,12 +59,18 @@ class ReminderTest {
         it.notification.extras.getString(Notification.EXTRA_TEXT)
     }
 
-    private fun nextAlarm() = alarms.scheduledAlarms.singleOrNull()?.let { Instant.ofEpochMilli(it.triggerAtMs).atZone(berlin) }
+    /** There are two alarms, one of them for a phone in deep sleep, and both are for the same time. */
+    private fun nextAlarm(): ZonedDateTime? {
+        val times = alarms.scheduledAlarms.map { it.triggerAtMs }
+        assertEquals(if (times.isEmpty()) 0 else 2, times.size)
+        return times.distinct().singleOrNull()?.let { Instant.ofEpochMilli(it).atZone(berlin) }
+    }
 
     @Test
     fun `rings, mentions the streak and is set for tomorrow`() = runTest {
         val reminder = reminder()
         settings.setReminder(true)
+        reminder.ring()
         reminder.ring()
         assertEquals(listOf("2 days in a row so far."), shown())
         assertEquals(today.plusDays(1).atTime(7, 30).atZone(berlin), nextAlarm())

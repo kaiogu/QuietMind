@@ -136,7 +136,7 @@
     <string name="reminder_title">Time to sit</string>
     <string name="reminder_text">Even a few minutes count.</string>
     <plurals name="reminder_text_streak">
-        <item quantity="one">%d day in a row so far.</item>
+        <item quantity="one">You sat yesterday.</item>
         <item quantity="other">%d days in a row so far.</item>
     </plurals>
     <string name="ok">OK</string>
