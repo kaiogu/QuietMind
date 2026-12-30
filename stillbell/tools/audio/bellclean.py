@@ -11,7 +11,10 @@ something better to work with, because after the strike every partial can only d
      rate it was already falling, so the ring-out carries on past the point where the noise took over
   4. land on exact digital zero with a long, smooth fade
 
-Usage: bellclean.py IN OUT.wav [--seconds N] [--start S] [--peak DBFS]
+With --knocks it also removes bumps and handling noise during the ring: a band that suddenly gets louder,
+long after the strike, is not the bell. Not for gongs, whose upper partials do swell after the strike.
+
+Usage: bellclean.py IN OUT.wav [--seconds N] [--start S] [--peak DBFS] [--knocks]
 """
 import argparse
 import subprocess
@@ -51,6 +54,17 @@ def noise_profile(power):
     return uniform_filter1d(power, n, axis=1, mode="nearest").min(axis=1)
 
 
+def knock_gain(power, seconds=3.0, margin_db=2.0):
+    """Gain that keeps every band from rising again. The window is long enough to let a bowl pulse slowly."""
+    n = int(seconds * FRAMES_PER_S)
+    if power.shape[1] <= n:
+        return np.ones_like(power)
+    recent = maximum_filter1d(uniform_filter1d(power, 5, axis=1), n, axis=1, origin=(n - 1) // 2)
+    ceiling = np.full_like(power, np.inf)
+    ceiling[:, n:] = np.minimum.accumulate(recent[:, n:], axis=1) * 10 ** (margin_db / 10)
+    return np.sqrt(np.minimum(1, ceiling / np.maximum(power, 1e-30)))
+
+
 def decay_gain(power, noise, margin_db=9.0, slowest=4.0):
     """Gain per band and frame that removes the noise and extends each band's own decay."""
     bands, frames = power.shape
@@ -81,16 +95,18 @@ def decay_gain(power, noise, margin_db=9.0, slowest=4.0):
     return uniform_filter1d(gain, 3, axis=0, mode="nearest")
 
 
-def clean(x):
+def clean(x, knocks=False):
     x = sosfiltfilt(butter(2, 28, "highpass", fs=RATE, output="sos"), x, axis=0)
     start = onset(x)
     _, _, spec = stft(x.T, RATE, nperseg=WIN, noverlap=WIN - HOP)
     power = (np.abs(spec) ** 2).mean(axis=0)
     # The strike itself is broadband and must keep its bite, so learn and filter after it only.
     strike = int(start / HOP) + 6
-    noise = noise_profile(power[:, strike:]) * 1.6
+    held = knock_gain(power[:, strike:]) if knocks else np.ones_like(power[:, strike:])
+    ring = power[:, strike:] * held ** 2
+    noise = noise_profile(ring) * 1.6
     gain = np.ones_like(power)
-    gain[:, strike:] = decay_gain(power[:, strike:], noise)
+    gain[:, strike:] = decay_gain(ring, noise) * held
     blend = int(0.15 * FRAMES_PER_S)
     ramp = np.linspace(0, 1, blend)
     gain[:, strike:strike + blend] = 1 - ramp + ramp * gain[:, strike:strike + blend]
@@ -125,6 +141,7 @@ if __name__ == "__main__":
     ap.add_argument("--seconds", type=float)
     ap.add_argument("--start", type=float, default=0)
     ap.add_argument("--peak", type=float, default=-3.0)
+    ap.add_argument("--knocks", action="store_true")
     a = ap.parse_args()
-    cleaned, at = clean(load(a.source)[int(a.start * RATE):])
+    cleaned, at = clean(load(a.source)[int(a.start * RATE):], a.knocks)
     sf.write(a.out, finish(cleaned, at, a.seconds, a.peak), RATE, subtype="PCM_24")

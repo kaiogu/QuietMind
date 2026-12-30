@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Rebuild every bell in the app from source, match their loudness, and check that silence is silent.
 
-Usage: build_bells.py /path/to/VCSL OUT_DIR      (VCSL: https://github.com/sgossner/VCSL, CC0)
+Usage: build_bells.py SOURCES OUT_DIR
+
+SOURCES holds two folders:
+  vcsl/     https://github.com/sgossner/VCSL (CC0)
+  jambati/  https://zenodo.org/records/25522840 (CC BY 4.0, Dmytro Hontarenko / JAMBATI, so credit is required)
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -12,21 +16,23 @@ import soundfile as sf
 from scipy.signal import bilinear, lfilter
 
 import bellclean
-import bowlsynth
+import tingsha
 
 RATE = bellclean.RATE
-STRUCK = "Idiophones/Struck Idiophones"
+STRUCK = "vcsl/Idiophones/Struck Idiophones"
+JAMBATI = "jambati/hand-forged-nepalese-jambati-singing-bowl"
 LOUDNESS = -17.0     # loudest 400 ms, LUFS; the same for every bell so switching never startles
 CEILING = -1.5       # dBFS
 
-# name: (recording or None for a modelled bell, longest length in seconds)
+# name: (recording or None for a modelled bell, stretch to use in seconds, longest length in seconds)
 BELLS = {
-    "gong_deep": (f"{STRUCK}/Gong 1/gong_f.wav", 28),
-    "gong_warm": (f"{STRUCK}/Gong 1/gong_2_f.wav", 24),
-    "chime": (f"{STRUCK}/Hand Chimes/sus_E3_r01_main.wav", 16),
-    "bowl_large": (None, 34),
-    "bowl_small": (None, 24),
-    "tingsha": (None, 14),
+    "gong_deep": (f"{STRUCK}/Gong 1/gong_f.wav", None, 28),
+    "gong_warm": (f"{STRUCK}/Gong 1/gong_2_f.wav", None, 24),
+    "chime": (f"{STRUCK}/Hand Chimes/sus_E3_r01_main.wav", None, 16),
+    "bowl_large": (f"{JAMBATI}-108-hz-a2-264-mm-0109262215.wav", (2.05, 20.0), 18),
+    # Struck twice; this is the first strike and the rest after it.
+    "bowl_small": (f"{JAMBATI}-342-3-hz-f4-132-mm-0109130484.wav", (1.1, 15.8), 15),
+    "tingsha": (None, None, 14),
 }
 
 
@@ -56,11 +62,14 @@ def loudness(x):
 
 
 def build(job):
-    name, source, seconds, library, out = job
+    name, source, stretch, seconds, sources, out = job
     if source:
-        y, at = bellclean.clean(bellclean.load(str(Path(library) / source)))
+        x = bellclean.load(str(Path(sources) / source))
+        if stretch:
+            x = x[int(stretch[0] * RATE):int(stretch[1] * RATE)]
+        y, at = bellclean.clean(x, knocks=name.startswith("bowl"))
     else:
-        y, at = bowlsynth.render(name), 0
+        y, at = tingsha.render(), 0
     y = bellclean.finish(y, at, seconds - 0.1)
     y *= 10 ** ((LOUDNESS - loudness(y)) / 20)
     y *= min(1.0, 10 ** (CEILING / 20) / np.abs(y).max())
@@ -85,9 +94,9 @@ def check(path):
 
 
 if __name__ == "__main__":
-    library, out = sys.argv[1:3]
+    sources, out = sys.argv[1:3]
     Path(out).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor() as pool:
-        results = list(pool.map(build, [(n, s, sec, library, out) for n, (s, sec) in BELLS.items()]))
+        results = list(pool.map(build, [(n, *bell, sources, out) for n, bell in BELLS.items()]))
     print("\n".join(line for line, _ in results))
     sys.exit(0 if all(ok for _, ok in results) else 1)

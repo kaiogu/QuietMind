@@ -35,14 +35,16 @@ on. Unplugging headphones does not pause the timer, because a sit whose end bell
 `tools/audio/build_bells.py` rebuilds every bell from source and fails if one does not start and end in digital zero.
 
 - `bellclean.py` removes the noise floor of a recording. It learns the noise from the quietest second, follows each
-  partial until it sinks into the noise, then lets it keep falling at its own rate. It works on any struck bell.
-- `bowlsynth.py` models the two bowls and the tingsha, which have no recording and so no noise.
+  partial until it sinks into the noise, then lets it keep falling at its own rate. It works on any struck bell. It can
+  also take out bumps and handling noise, because ringing metal only ever gets quieter.
+- `tingsha.py` models the tingsha, the one bell without a recording clean enough to use.
 
 To add a bell: put it in `build_bells.py`, run it, and add an entry to `Bell.kt` (a test checks that the lengths match).
 
     pip install numpy scipy soundfile
-    git clone --depth 1 https://github.com/sgossner/VCSL
-    python3 tools/audio/build_bells.py VCSL app/src/main/res/raw
+    git clone --depth 1 https://github.com/sgossner/VCSL sources/vcsl
+    # and the wav files of https://zenodo.org/records/25522840 into sources/jambati
+    python3 tools/audio/build_bells.py sources app/src/main/res/raw
 
 ## Build and test
 
@@ -62,5 +64,6 @@ To add a bell: put it in `build_bells.py`, run it, and add an entry to `Bell.kt`
 
 ## Licences
 
-The gongs and the chime come from the Versilian Community Sample Library (CC0). Fonts are under the SIL Open Font
-License, see `licenses/`.
+The singing bowls are recordings by Dmytro Hontarenko (JAMBATI) under CC BY 4.0, so the credit in Settings has to stay,
+see `licenses/sounds.md`. The gongs and the chime come from the Versilian Community Sample Library (CC0). Fonts are
+under the SIL Open Font License, see `licenses/`.

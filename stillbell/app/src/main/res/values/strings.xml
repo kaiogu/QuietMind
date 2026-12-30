@@ -37,9 +37,9 @@
     <!-- Bells -->
     <string name="bell_none">No bell</string>
     <string name="bell_bowl_large">Large bowl</string>
-    <string name="bell_bowl_large_about">Low and slow, the longest ring</string>
+    <string name="bell_bowl_large_about">Low and warm, with a slow pulse</string>
     <string name="bell_bowl_small">Small bowl</string>
-    <string name="bell_bowl_small_about">Bright and round</string>
+    <string name="bell_bowl_small_about">Clear and round</string>
     <string name="bell_gong_deep">Deep gong</string>
     <string name="bell_gong_deep_about">Full strike that blooms and settles</string>
     <string name="bell_gong_warm">Warm gong</string>
@@ -135,5 +135,5 @@
     <string name="privacy_summary">Everything stays on your phone.</string>
     <string name="privacy_text">Stillbell has no account, no ads and no tracking. It does not have permission to use the internet.\n\nYour sits and settings are stored on this phone. If you use Android’s backup, your phone also includes them in that backup, so you keep your streak when you change phones.\n\nIf you turn on Health Connect, Stillbell writes the start and end time of each sit to it, so that the apps you choose can read it. Stillbell never reads your health data. You can turn this off at any time in Settings or in Health Connect.\n\nTo delete everything, delete sits in the journal or uninstall the app.</string>
     <string name="credits">Sounds and fonts</string>
-    <string name="credits_text">Gongs and chime recorded for the Versilian Community Sample Library (public domain). Shippori Mincho, Jost and Barlow under the SIL Open Font License. Built with AndroidX, Media3 and Kotlin under the Apache License 2.0.</string>
+    <string name="credits_text">Singing bowls recorded by Dmytro Hontarenko, JAMBATI (zenodo.org/records/25522840), under CC BY 4.0, shortened and with the noise removed. Gongs and chime from the Versilian Community Sample Library (public domain). Shippori Mincho, Jost and Barlow under the SIL Open Font License. Built with AndroidX, Media3 and Kotlin under the Apache License 2.0.</string>
 </resources>

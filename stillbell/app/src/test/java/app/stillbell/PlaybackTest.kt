@@ -48,8 +48,9 @@ class PlaybackTest {
         TestPlayerRunHelper.runUntilPlaybackState(player, Player.STATE_ENDED)
         assertNull(player.playerError)
         assertEquals(plan.totalMs, player.duration)
+        // It played to the end. The position is an estimate between two clock readings, unlike the duration.
         // This sink takes audio as fast as it comes, so it says nothing about real time. Check that on a device.
-        assertEquals(plan.totalMs, player.currentPosition)
+        assertEquals(plan.totalMs.toDouble(), player.currentPosition.toDouble(), 50.0)
         player.release()
     }
 }
