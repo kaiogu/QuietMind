@@ -55,6 +55,8 @@ class SitRecorder(
         Unit
     }
 
+    suspend fun isRunning(): Boolean = lock.withLock { ID in checkpoint.data.first() }
+
     suspend fun progress(satMs: Long) = lock.withLock {
         checkpoint.edit { if (ID in it) it[SAT] = satMs }
         Unit

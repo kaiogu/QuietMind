@@ -2,8 +2,10 @@
 
 A meditation timer for Android. Choose a length, sit, hear a bell. No account, no ads, no internet permission.
 
-"Stillbell" and the package name `app.stillbell` are working names. The package name can never change once the
-app is on Google Play, so settle it before the first upload.
+"Stillbell" is a working name, and other meditation timers already use it. To rename the app, change `app_name` in
+`strings.xml` and `applicationId` in `app/build.gradle.kts`, then the texts in this file and `PRIVACY.md`. The
+`applicationId` can never change once the app is on Google Play, so settle it before the first upload. The Kotlin
+package can stay as it is.
 
 ## What it does
 
@@ -11,6 +13,8 @@ app is on Google Play, so settle it before the first upload.
 - Separate bells for the start, for intervals and for the end, each with a preview
 - Streak, calendar and list of sits, with undo
 - Optional: writes each sit to Health Connect as a mindfulness session
+- Optional: Do Not Disturb while you sit (Android 10 and newer)
+- Optional: a daily reminder, only on days without a sit
 - Three complete looks: Ink, Horizon and Mala (Settings > Look)
 
 ## How it works
@@ -25,7 +29,12 @@ minutes stay 20 minutes.
 - `playback/` the Media3 service that plays a sit, and the client the UI talks to
 - `data/` Room for sits, DataStore for settings, `SitRecorder` for recording a sit exactly once, even after a crash
 - `health/` Health Connect, write only
+- `reminder/` the daily reminder, and the receiver that sets its alarm again after a reboot
 - `ui/look/` one package per look. To drop a look, delete its package and its entry in `LookId`
+
+**Do Not Disturb** is a rule of the app's own, which only switches while a sit plays, so the user's settings stay as
+they are. It ends on pause as well. Should the app die during a sit, it switches the rule off on its next start, and an
+alarm shortly after the planned end makes sure there is one.
 
 Other choices worth knowing: audio focus is held only while a bell rings, so music from another app ducks and carries
 on. Unplugging headphones does not pause the timer, because a sit whose end bell never comes is worse.
@@ -52,7 +61,7 @@ To add a bell: put it in `build_bells.py`, run it, and add an entry to `Bell.kt`
     ./gradlew verifyRoborazziDebug       # compares every screen with app/src/test/screenshots
     ./gradlew lintDebug
     ./gradlew assemblePreview            # optimised build, installable for testing
-    ./gradlew bundleRelease              # for Google Play, needs keystore.properties
+    ./gradlew bundleRelease              # for Google Play, unsigned without keystore.properties
 
 ## Before the first release
 

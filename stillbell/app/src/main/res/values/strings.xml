@@ -60,7 +60,7 @@
     <string name="begin">Begin</string>
     <string name="duration">Length of the sit</string>
     <string name="streak_none">No streak yet</string>
-    <string name="muted">Media volume is off, so you won’t hear the bells.</string>
+    <string name="muted">Media sound is off, so you won’t hear the bells.</string>
     <string name="summary_interval">%1$s %2$s</string>
     <string name="summary_silent">No bells</string>
 
@@ -125,6 +125,22 @@
     <string name="look_horizon_about">A sun you raise and watch set</string>
     <string name="look_mala">Mala</string>
     <string name="look_mala_about">A ring of beads, one for each minute</string>
+    <string name="settings_sitting">Sitting</string>
+    <string name="dnd">Do Not Disturb</string>
+    <string name="dnd_about">Switches on while you sit. The bells still ring.</string>
+    <string name="dnd_ask">Switches on while you sit. The bells still ring. Android asks you to allow this first.</string>
+    <string name="dnd_trigger">While you sit</string>
+    <string name="reminder">Daily reminder</string>
+    <string name="reminder_about">Only on days when you haven’t sat yet.</string>
+    <string name="reminder_time">Time of the reminder</string>
+    <string name="reminder_title">Time to sit</string>
+    <string name="reminder_text">Even a few minutes count.</string>
+    <plurals name="reminder_text_streak">
+        <item quantity="one">%d day in a row so far.</item>
+        <item quantity="other">%d days in a row so far.</item>
+    </plurals>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
     <string name="settings_health">Tracking</string>
     <string name="health_connect">Health Connect</string>
     <string name="health_connect_about">Share your sits with the health and fitness apps you use.</string>
@@ -133,7 +149,7 @@
     <string name="settings_about">About</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_summary">Everything stays on your phone.</string>
-    <string name="privacy_text">Stillbell has no account, no ads and no tracking. It does not have permission to use the internet.\n\nYour sits and settings are stored on this phone. If you use Android’s backup, your phone also includes them in that backup, so you keep your streak when you change phones.\n\nIf you turn on Health Connect, Stillbell writes the start and end time of each sit to it, so that the apps you choose can read it. Stillbell never reads your health data. You can turn this off at any time in Settings or in Health Connect.\n\nTo delete everything, delete sits in the journal or uninstall the app.</string>
+    <string name="privacy_text">%1$s has no account, no ads and no tracking. It does not have permission to use the internet.\n\nYour sits and settings are stored on this phone. If you use Android’s backup, your phone also includes them in that backup, so you keep your streak when you change phones.\n\nIf you turn on Health Connect, %1$s writes the start and end time of each sit to it, so that the apps you choose can read it. %1$s never reads your health data. You can turn this off at any time in Settings or in Health Connect.\n\nDo Not Disturb and the daily reminder work entirely on this phone. %1$s only switches Do Not Disturb. It never sees your notifications.\n\nTo delete everything, delete sits in the journal or uninstall the app.</string>
     <string name="credits">Sounds and fonts</string>
     <string name="credits_text">Singing bowls recorded by Dmytro Hontarenko, JAMBATI (zenodo.org/records/25522840), under CC BY 4.0, shortened and with the noise removed. Gongs and chime from the Versilian Community Sample Library (public domain). Shippori Mincho, Jost and Barlow under the SIL Open Font License. Built with AndroidX, Media3 and Kotlin under the Apache License 2.0.</string>
 </resources>

@@ -11,6 +11,7 @@ import app.stillbell.core.Bell
 import app.stillbell.core.TimerSettings
 import app.stillbell.ui.look.LookId
 import java.io.IOException
+import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -20,6 +21,9 @@ data class AppSettings(
     val timer: TimerSettings = TimerSettings(),
     val look: LookId = LookId.Ink,
     val healthConnect: Boolean = false,
+    val doNotDisturb: Boolean = false,
+    val reminder: Boolean = false,
+    val reminderTime: LocalTime = LocalTime.of(7, 30),
 )
 
 class SettingsStore(private val store: DataStore<Preferences>) {
@@ -49,6 +53,18 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         store.edit { it[HEALTH_CONNECT] = on }
     }
 
+    suspend fun setDoNotDisturb(on: Boolean) {
+        store.edit { it[DO_NOT_DISTURB] = on }
+    }
+
+    suspend fun setReminder(on: Boolean) {
+        store.edit { it[REMINDER] = on }
+    }
+
+    suspend fun setReminderTime(time: LocalTime) {
+        store.edit { it[REMINDER_MINUTE] = time.toSecondOfDay() / 60 }
+    }
+
     private fun read(prefs: Preferences): AppSettings {
         val fallback = TimerSettings()
         fun bell(key: Preferences.Key<String>, default: Bell?) = when (val id = prefs[key]) {
@@ -68,6 +84,10 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             ),
             look = LookId.of(prefs[LOOK]),
             healthConnect = prefs[HEALTH_CONNECT] ?: false,
+            doNotDisturb = prefs[DO_NOT_DISTURB] ?: false,
+            reminder = prefs[REMINDER] ?: false,
+            reminderTime = prefs[REMINDER_MINUTE]?.let { LocalTime.ofSecondOfDay(it * 60L) }
+                ?: AppSettings().reminderTime,
         )
     }
 
@@ -81,5 +101,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val END_BELL = stringPreferencesKey("end_bell")
         val LOOK = stringPreferencesKey("look")
         val HEALTH_CONNECT = booleanPreferencesKey("health_connect")
+        val DO_NOT_DISTURB = booleanPreferencesKey("do_not_disturb")
+        val REMINDER = booleanPreferencesKey("reminder")
+        val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
     }
 }

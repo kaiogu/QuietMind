@@ -12,6 +12,7 @@ import app.stillbell.core.Streak
 import app.stillbell.core.TimerSettings
 import app.stillbell.health.HealthStatus
 import app.stillbell.playback.RunningSit
+import app.stillbell.ui.DndAccess
 import app.stillbell.ui.JournalScreen
 import app.stillbell.ui.JournalState
 import app.stillbell.ui.SettingsScreen
@@ -24,6 +25,7 @@ import app.stillbell.ui.look.SittingActions
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,8 +78,13 @@ class ScreenshotTest(private val look: LookId) {
     }
 
     @Test
+    @Config(qualifiers = TALL)
     fun settings() = shoot("settings") {
-        SettingsScreen(SettingsState(look, HealthStatus.Ready, sharing = true), {}, {}, {}, {}, {})
+        val state = SettingsState(
+            look, HealthStatus.Ready, sharing = true,
+            doNotDisturb = true, DndAccess.Allowed, reminder = true, LocalTime.of(7, 30),
+        )
+        SettingsScreen(state, {}, {}, {}, {}, {}, {}, {}, {})
     }
 
     @Test
@@ -117,6 +124,7 @@ class ScreenshotTest(private val look: LookId) {
 }
 
 private const val PHONE = "w411dp-h891dp-420dpi"
+private const val TALL = "w411dp-h1280dp-420dpi"
 private const val LANDSCAPE = "w780dp-h360dp-land-320dpi"
 private const val TABLET = "w800dp-h1280dp-240dpi"
 private const val SMALL = "w360dp-h640dp-320dpi"

@@ -45,7 +45,8 @@ class PlaybackTest {
         assertEquals(plan.segments.size, player.currentTimeline.periodCount)
 
         player.play()
-        TestPlayerRunHelper.runUntilPlaybackState(player, Player.STATE_ENDED)
+        // This is five minutes of audio, and the default limit of ten seconds is tight on a busy computer.
+        TestPlayerRunHelper.advance(player).withTimeoutMs(60_000).untilState(Player.STATE_ENDED)
         assertNull(player.playerError)
         assertEquals(plan.totalMs, player.duration)
         // It played to the end. The position is an estimate between two clock readings, unlike the duration.

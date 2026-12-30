@@ -26,6 +26,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -36,6 +37,7 @@ class SitService : MediaSessionService() {
 
     private val scope = MainScope()
     private val recorder: SitRecorder get() = graph.recorder
+    private val doNotDisturb: DoNotDisturb get() = graph.doNotDisturb
     private lateinit var player: ExoPlayer
     private lateinit var focus: BellFocus
     private var session: MediaSession? = null
@@ -64,8 +66,8 @@ class SitService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        rest()
         scope.cancel()
-        focus.release()
         session?.run {
             player.release()
             release()
@@ -78,20 +80,19 @@ class SitService : MediaSessionService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             // After a jump within a sit the player can report that the item "repeats". That is not a new sit.
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
-            clockJob?.cancel()
+            rest()
             plan = mediaItem?.let { SessionPlan.decode(it.mediaId) }
             handledMs = -1
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             // Also turns false when the audio stutters. The sit goes on through that; only a pause stops it.
-            if (isPlaying && clockJob?.isActive != true) clockJob = scope.launch { followTimeline() }
+            if (isPlaying && clockJob?.isActive != true) clockJob = scope.launch { sit() }
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             if (playWhenReady) return
-            clockJob?.cancel()
-            focus.release()
+            rest()
             plan?.let { sitting ->
                 val sat = sitting.satMs(player.currentPosition)
                 scope.launch { recorder.progress(sat) }
@@ -111,6 +112,19 @@ class SitService : MediaSessionService() {
                 shutDown()
             }
         }
+    }
+
+    private suspend fun sit() = coroutineScope {
+        graph.reminder.dismiss()
+        launch { plan?.let { doNotDisturb.begin(it.totalMs - player.currentPosition) } }
+        followTimeline()
+    }
+
+    /** The sit is paused or over. Whoever walks away from a paused sit can be reached again. */
+    private fun rest() {
+        clockJob?.cancel()
+        focus.release()
+        doNotDisturb.end()
     }
 
     /** Runs from play to pause. Wakes up shortly before each bell and at the start and end of the sit. */
@@ -164,8 +178,7 @@ class SitService : MediaSessionService() {
     }
 
     private fun shutDown() {
-        clockJob?.cancel()
-        focus.release()
+        rest()
         player.stop()
         player.clearMediaItems()
         stopSelf()

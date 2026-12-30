@@ -1,11 +1,17 @@
 package app.stillbell.ui
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.stillbell.R
 import app.stillbell.core.Bell
 import app.stillbell.core.TimerSettings
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.Date
 import java.util.Locale
 
 /** "8:05" or "1:08:05". Rounded up, so a full 20 minutes reads 20:00 and zero means over. */
@@ -42,3 +48,11 @@ fun intervalText(timer: TimerSettings): String =
 @Composable
 fun streakText(days: Int): String =
     if (days == 0) stringResource(R.string.streak_none) else pluralStringResource(R.plurals.streak_days, days, days)
+
+/** The time the way the phone shows it, with 12 or 24 hours. */
+@Composable
+fun timeText(time: LocalTime): String {
+    // Any day will do, as long as no clock change falls on it.
+    val instant = LocalDate.of(2027, 1, 1).atTime(time).atZone(ZoneId.systemDefault()).toInstant()
+    return DateFormat.getTimeFormat(LocalContext.current).format(Date.from(instant))
+}

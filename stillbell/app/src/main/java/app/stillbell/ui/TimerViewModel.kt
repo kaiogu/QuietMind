@@ -133,7 +133,9 @@ class TimerViewModel(
                     controls = graph.controls,
                     sits = graph.sits,
                     clock = { graph.clock },
-                    isMediaMuted = { audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 },
+                    isMediaMuted = {
+                        audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || graph.doNotDisturb.silencesBells()
+                    },
                 )
             }
         }
