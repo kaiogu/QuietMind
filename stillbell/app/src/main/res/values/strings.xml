@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Stillbell</string>
+
+    <plurals name="minutes">
+        <item quantity="one">%d\u00a0minute</item>
+        <item quantity="other">%d\u00a0minutes</item>
+    </plurals>
+    <plurals name="minutes_unit">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d\u00a0second</item>
+        <item quantity="other">%d\u00a0seconds</item>
+    </plurals>
+    <plurals name="streak_days">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="notification_title">
+        <item quantity="one">Sitting for %d\u00a0minute</item>
+        <item quantity="other">Sitting for %d\u00a0minutes</item>
+    </plurals>
+    <plurals name="every_minutes">
+        <item quantity="one">every minute</item>
+        <item quantity="other">every %d\u00a0minutes</item>
+    </plurals>
+    <plurals name="every_minutes_row">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %d\u00a0minutes</item>
+    </plurals>
+    <string name="off">Off</string>
+    <string name="back">Back</string>
+    <string name="undo">Undo</string>
+
+    <!-- Bells -->
+    <string name="bell_none">No bell</string>
+    <string name="bell_bowl_large">Large bowl</string>
+    <string name="bell_bowl_large_about">Low and slow, the longest ring</string>
+    <string name="bell_bowl_small">Small bowl</string>
+    <string name="bell_bowl_small_about">Bright and round</string>
+    <string name="bell_gong_deep">Deep gong</string>
+    <string name="bell_gong_deep_about">Full strike that blooms and settles</string>
+    <string name="bell_gong_warm">Warm gong</string>
+    <string name="bell_gong_warm_about">Softer strike with a gentle pulse</string>
+    <string name="bell_chime">Chime</string>
+    <string name="bell_chime_about">Short and quiet, good between bells</string>
+    <string name="bell_tingsha">Tingsha</string>
+    <string name="bell_tingsha_about">High and clear, cuts through noise</string>
+
+    <!-- Home. The placeholders are the parts the user can tap. -->
+    <string name="sentence">Sit for %1$s, starting %2$s. Open with %3$s, then %4$s, and close with %5$s.</string>
+    <string name="sentence_after">after %s</string>
+    <string name="sentence_now">right away</string>
+    <string name="sentence_silence">silence</string>
+    <string name="sentence_bell">the %s</string>
+    <string name="sentence_no_interval">no bells in between</string>
+    <string name="sentence_interval">the %1$s %2$s</string>
+    <string name="begin">Begin</string>
+    <string name="duration">Length of the sit</string>
+    <string name="streak_none">No streak yet</string>
+    <string name="muted">Media volume is off, so you won’t hear the bells.</string>
+    <string name="summary_interval">%1$s %2$s</string>
+    <string name="summary_silent">No bells</string>
+
+    <!-- Timer sheet -->
+    <string name="sheet_overview">Bells and settling in</string>
+    <string name="sheet_minutes">How long?</string>
+    <string name="sheet_warm_up">Time to settle in</string>
+    <string name="sheet_warm_up_about">Quiet time before the first bell.</string>
+    <string name="sheet_interval">Bells in between</string>
+    <string name="sheet_interval_about">A bell at regular intervals while you sit.</string>
+    <string name="sheet_start_bell">Opening bell</string>
+    <string name="sheet_end_bell">Closing bell</string>
+    <string name="row_warm_up">Settle in</string>
+    <string name="row_start">Opening bell</string>
+    <string name="row_interval">In between</string>
+    <string name="row_end">Closing bell</string>
+    <string name="minute_less">One minute less</string>
+    <string name="minute_more">One minute more</string>
+
+    <!-- During a sit -->
+    <string name="settling">Settle in</string>
+    <string name="paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Continue</string>
+    <string name="end">End</string>
+    <string name="end_title">End here?</string>
+    <string name="end_text">You sat for %s.</string>
+    <string name="end_keep">Keep it</string>
+    <string name="end_discard">Discard</string>
+    <string name="end_continue">Go on sitting</string>
+
+    <!-- After a sit -->
+    <string name="finished">You sat for %s.</string>
+    <string name="done">Done</string>
+
+    <!-- Journal -->
+    <string name="journal">Journal</string>
+    <string name="journal_sits">Sits</string>
+    <string name="journal_empty">Your sits will show up here.</string>
+    <string name="journal_delete">Delete the sit of %s</string>
+    <string name="journal_deleted">Sit deleted</string>
+    <plurals name="streak_current">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
+    <string name="streak_best">longest streak</string>
+    <string name="total_hours">hours in total</string>
+    <plurals name="total_minutes">
+        <item quantity="one">minute in total</item>
+        <item quantity="other">minutes in total</item>
+    </plurals>
+    <string name="month_previous">Previous month</string>
+    <string name="month_next">Next month</string>
+    <string name="day_sat">%1$s, sat for %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="settings_look">Look</string>
+    <string name="look_ink">Ink</string>
+    <string name="look_ink_about">A sentence on paper</string>
+    <string name="look_horizon">Horizon</string>
+    <string name="look_horizon_about">A sun you raise and watch set</string>
+    <string name="look_mala">Mala</string>
+    <string name="look_mala_about">A ring of beads, one for each minute</string>
+    <string name="settings_health">Tracking</string>
+    <string name="health_connect">Health Connect</string>
+    <string name="health_connect_about">Share your sits with the health and fitness apps you use.</string>
+    <string name="health_connect_update">Install or update Health Connect to share your sits with other apps.</string>
+    <string name="health_connect_unsupported">Health Connect on this phone can’t store mindfulness sessions yet.</string>
+    <string name="settings_about">About</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_summary">Everything stays on your phone.</string>
+    <string name="privacy_text">Stillbell has no account, no ads and no tracking. It does not have permission to use the internet.\n\nYour sits and settings are stored on this phone. If you use Android’s backup, your phone also includes them in that backup, so you keep your streak when you change phones.\n\nIf you turn on Health Connect, Stillbell writes the start and end time of each sit to it, so that the apps you choose can read it. Stillbell never reads your health data. You can turn this off at any time in Settings or in Health Connect.\n\nTo delete everything, delete sits in the journal or uninstall the app.</string>
+    <string name="credits">Sounds and fonts</string>
+    <string name="credits_text">Gongs and chime recorded for the Versilian Community Sample Library (public domain). Shippori Mincho, Jost and Barlow under the SIL Open Font License. Built with AndroidX, Media3 and Kotlin under the Apache License 2.0.</string>
+</resources>
