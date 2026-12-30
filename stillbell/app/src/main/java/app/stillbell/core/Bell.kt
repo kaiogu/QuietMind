@@ -17,12 +17,12 @@ enum class Bell(
     @param:RawRes val audio: Int,
     val seconds: Int,
 ) {
-    LargeBowl("bowl_large", R.string.bell_bowl_large, R.string.bell_bowl_large_about, R.raw.bowl_large, 18),
+    LargeBowl("bowl_large", R.string.bell_bowl_large, R.string.bell_bowl_large_about, R.raw.bowl_large, 20),
     SmallBowl("bowl_small", R.string.bell_bowl_small, R.string.bell_bowl_small_about, R.raw.bowl_small, 15),
     DeepGong("gong_deep", R.string.bell_gong_deep, R.string.bell_gong_deep_about, R.raw.gong_deep, 28),
     WarmGong("gong_warm", R.string.bell_gong_warm, R.string.bell_gong_warm_about, R.raw.gong_warm, 24),
     Chime("chime", R.string.bell_chime, R.string.bell_chime_about, R.raw.chime, 16),
-    Tingsha("tingsha", R.string.bell_tingsha, R.string.bell_tingsha_about, R.raw.tingsha, 12);
+    Tingsha("tingsha", R.string.bell_tingsha, R.string.bell_tingsha_about, R.raw.tingsha, 14);
 
     val durationMs: Long get() = seconds * 1000L
 

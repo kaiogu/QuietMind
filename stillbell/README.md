@@ -46,11 +46,14 @@ on. Unplugging headphones does not pause the timer, because a sit whose end bell
 - `bellclean.py` removes the noise floor of a recording. It learns the noise from the quietest second, follows each
   partial until it sinks into the noise, then lets it keep falling at its own rate. It works on any struck bell. It can
   also take out bumps and handling noise, because ringing metal only ever gets quieter.
+- `hearing.py` makes them equally loud to a person, not to a meter. It puts the response of phone speakers, Bluetooth
+  boxes and headphones in front of two models of hearing (ISO 532-1 and ECMA-418-2). Phones count most. On a single
+  kind of speaker a bell can be up to 4 phon off the average, which is little: 10 phon sound twice as loud.
 - `tingsha.py` models the tingsha, the one bell without a recording clean enough to use.
 
 To add a bell: put it in `build_bells.py`, run it, and add an entry to `Bell.kt` (a test checks that the lengths match).
 
-    pip install numpy scipy soundfile
+    pip install numpy scipy soundfile mosqito
     git clone --depth 1 https://github.com/sgossner/VCSL sources/vcsl
     # and the wav files of https://zenodo.org/records/25522840 into sources/jambati
     python3 tools/audio/build_bells.py sources app/src/main/res/raw

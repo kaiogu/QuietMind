@@ -11,7 +11,7 @@ RATE = 44100
 
 # modes: (frequency Hz, split Hz, relative level dB, seconds to fall 60 dB)
 # Two small cymbals tuned slightly apart and struck rim to rim, the second a moment after the first.
-TINGSHA = dict(seconds=14, contact_ms=0.7, pairs=[(0.0, 1.0), (0.004, 1.0062)], modes=[
+TINGSHA = dict(seconds=14, contact_ms=0.15, pairs=[(0.0, 1.0), (0.004, 1.0062)], modes=[
     (2217.0, 1.7, 0, 15), (5316.0, 2.6, -9, 7), (6014.0, 3.4, -14, 5), (9480.0, 5.0, -21, 2.4)])
 
 
@@ -26,7 +26,7 @@ def strike(modes, contact_ms, seconds, rng, detune=1.0):
             wave = np.exp(-decay * t) * np.sin(2 * np.pi * f * t + rng.uniform(0, 0.4))
             amp = 10 ** (level / 20) * (1.0 if side == 0 else 0.26 + 0.05 * i)
             out += amp * wave[:, None] * np.array([np.cos(angle), np.sin(angle)])
-    # The two rims stay in contact for a moment, which softens the attack and the top end.
+    # The two rims stay in contact for a moment, which softens the top end. Any longer and it cancels the main tone.
     pulse = np.sin(np.linspace(0, np.pi, max(3, int(contact_ms / 1000 * RATE))))
     pulse /= pulse.sum()
     size = len(out) + len(pulse)

@@ -13,15 +13,15 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import bilinear, lfilter
 
 import bellclean
+import hearing
 import tingsha
 
 RATE = bellclean.RATE
 STRUCK = "vcsl/Idiophones/Struck Idiophones"
 JAMBATI = "jambati/hand-forged-nepalese-jambati-singing-bowl"
-LOUDNESS = -17.0     # loudest 400 ms, LUFS; the same for every bell so switching never startles
+LOUDNESS = 67.0      # phon, see hearing.py; the same for every bell, so that none startles and none is missed
 CEILING = -1.5       # dBFS
 
 # name: (recording or None for a modelled bell, stretch to use in seconds, longest length in seconds)
@@ -29,36 +29,22 @@ BELLS = {
     "gong_deep": (f"{STRUCK}/Gong 1/gong_f.wav", None, 28),
     "gong_warm": (f"{STRUCK}/Gong 1/gong_2_f.wav", None, 24),
     "chime": (f"{STRUCK}/Hand Chimes/sus_E3_r01_main.wav", None, 16),
-    "bowl_large": (f"{JAMBATI}-108-hz-a2-264-mm-0109262215.wav", (2.05, 20.0), 18),
+    "bowl_large": (f"{JAMBATI}-164-4-hz-e3-205-mm-0109201094.wav", (1.6, 26.9), 20),
     # Struck twice; this is the first strike and the rest after it.
     "bowl_small": (f"{JAMBATI}-342-3-hz-f4-132-mm-0109130484.wav", (1.1, 15.8), 15),
     "tingsha": (None, None, 14),
 }
 
 
-def k_weight(x):
-    """ITU-R BS.1770 weighting."""
-    def shelf():
-        f0, g, q = 1681.974450955533, 3.999843853973347, 0.7071752369554196
-        k, vh = np.tan(np.pi * f0 / RATE), 10 ** (g / 20)
-        vb, a0 = vh ** 0.4996667741545416, 1 + k / q + k * k
-        return ([(vh + vb * k / q + k * k) / a0, 2 * (k * k - vh) / a0, (vh - vb * k / q + k * k) / a0],
-                [1, 2 * (k * k - 1) / a0, (1 - k / q + k * k) / a0])
-
-    def highpass():
-        f0, q = 38.13547087602444, 0.5003270373238773
-        k = np.tan(np.pi * f0 / RATE)
-        a0 = 1 + k / q + k * k
-        return [1, -2, 1], [1, 2 * (k * k - 1) / a0, (1 - k / q + k * k) / a0]
-    for b, a in (shelf(), highpass()):
-        x = lfilter(b, a, x, axis=0)
-    return x
-
-
-def loudness(x):
-    n = int(0.4 * RATE)
-    power = np.cumsum((k_weight(x) ** 2).sum(axis=1))
-    return -0.691 + 10 * np.log10((power[n:] - power[:-n]).max() / n)
+def match(y):
+    """The gain that makes a bell sound as loud as the others."""
+    gain = 0.0
+    for _ in range(2):
+        gain += LOUDNESS - hearing.loudness(y * 10 ** (gain / 20))[1]
+    y = y * 10 ** (gain / 20)
+    if np.abs(y).max() > 10 ** (CEILING / 20):
+        raise ValueError("cannot be as loud as the others without clipping, lower LOUDNESS")
+    return y
 
 
 def build(job):
@@ -71,8 +57,7 @@ def build(job):
     else:
         y, at = tingsha.render(), 0
     y = bellclean.finish(y, at, seconds - 0.1)
-    y *= 10 ** ((LOUDNESS - loudness(y)) / 20)
-    y *= min(1.0, 10 ** (CEILING / 20) / np.abs(y).max())
+    y = match(y)
     # Whole seconds, so that the lengths in Bell.kt are exact and the timer can plan around them.
     y = np.vstack([y, np.zeros((-len(y) % RATE, 2))])
     path = Path(out) / f"{name}.flac"
@@ -88,8 +73,10 @@ def check(path):
     tail = x[-int(0.25 * RATE):]
     edge = max(np.abs(np.diff(pcm[:int(0.002 * RATE)].astype(int), axis=0)).max(), 0)
     ok = not pcm[:32].any() and not pcm[-1024:].any() and db(np.abs(tail).max()) < -80
+    each, average = hearing.loudness(x)
     return (f"{path.name:18s} {len(x) / RATE:5.1f}s {path.stat().st_size / 1e6:5.2f}MB "
-            f"{loudness(x):6.1f}LUFS peak {db(np.abs(x).max()):5.1f} "
+            f"{average:5.1f} phon ({', '.join(f'{name} {level:.0f}' for name, level in each.items())}) "
+            f"peak {db(np.abs(x).max()):5.1f} "
             f"last 250ms {db(np.abs(tail).max()):7.1f}dBFS first step {edge:4d}  {'OK' if ok else 'FAIL'}"), ok
 
 

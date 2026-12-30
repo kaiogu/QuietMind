@@ -6,7 +6,7 @@
 - Creator: Dmytro Hontarenko, JAMBATI, Bratislava, https://jambati.eu
 - Source: https://zenodo.org/records/25522840, retrieved 30 December 2026
 - Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
-- Files used: the 108 Hz bowl (SKU 0109262215) and the 342.3 Hz bowl (SKU 0109130484)
+- Files used: the 164.4 Hz bowl (SKU 0109201094) and the 342.3 Hz bowl (SKU 0109130484)
 - Changes: cut to one strike, background noise and handling noise removed, faded out, loudness matched
 
 ## Gongs and chime: `gong_deep.flac`, `gong_warm.flac`, `chime.flac`
